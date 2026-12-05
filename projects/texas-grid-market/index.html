@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texas Grid Market Simulator · Rafael Inácio Thomé</title><link rel="stylesheet" href="../../assets/style.css"></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../../">Rafael Inácio Thomé</a><nav><a href="../../#projects">Projects</a><a href="../../cv/">CV</a><a href="https://www.linkedin.com/in/rafael-inacio-thome-915b73217">LinkedIn</a></nav></div></header>
+<main class="wrap project">
+<h1>Texas Grid Market Simulator</h1>
+<p class="lede">Runs a 24-hour electricity market on Texas A&amp;M's synthetic Texas grid (2,000 buses), then replays prices, overloaded lines and curtailed wind and solar on a map for several scenarios.</p>
+<div class="facts"><div><b>Course</b>CE-397 Energy System Operation &amp; Optimization, UT Austin, Fall 2026</div><div><b>Team</b>Three: me, Lucas R. and Natalie R.</div><div><b>My role</b>Grid foundation and overall architecture</div><div><b>Stack</b>Python, DC optimal power flow, React, Leaflet</div></div><div class="frame"><div class="bar"><span>Team's final build: scenario replay on the grid</span><a href="demo.html" target="_blank" rel="noopener">Open full screen ↗</a></div><iframe class="tall" src="demo.html" title="Team's final build: scenario replay on the grid" loading="lazy"></iframe></div>
+<p class="note">Try it: choose a scenario (baseline, generator or line outage, a 150 or 300 MW data center), press Play, and switch the map between line loading, nodal prices, shift factors and outage rankings.</p>
+<h2>Who built what</h2>
+<p>I built the grid foundation: the pipeline that turns Texas A&amp;M's synthetic grid files into checked tables, the network model and the first interactive map. I also designed the end-to-end architecture, including how shadow prices and shift factors carry through to the market results. Natalie R. implemented the 24-hour market engine, and Lucas R. ran the data-center and contingency scenarios and built the replay map on top of that foundation.</p>
+<h2>How it works</h2>
+<ol>
+<li><b>Grid data.</b> Synthetic grid files become checked tables and a network model.</li>
+<li><b>Market engine.</b> For each hour, a DC optimal power flow finds the cheapest dispatch within every line limit and sets the price at each node.</li>
+<li><b>Scenarios.</b> The same day reruns with a generator or line out, or with a new data center added.</li>
+<li><b>Replay.</b> Results are packed into the map so anyone can scrub through the day.</li>
+</ol>
+<h2>Code</h2>
+<p class="linklist"><a href="https://github.com/bigenvironmentguy/CE-397_Course_Project">Team repository</a></p>
+<p class="note">The demo above is a frozen copy of the team's built page (Dec 4, 2026), so it keeps working even if the team's own server changes.</p>
+</main><footer><div class="wrap">© 2026 Rafael Inácio Thomé</div></footer></body></html>

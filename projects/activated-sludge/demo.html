@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activated Sludge Aeration Basin Designer</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<script src="calc.js"></script>
+<script src="../../assets/xlsx-lite.js"></script>
+<style>
+  :root { --navy:#1a3c5e; --line:#dde3eb; --soft:#f4f6f9; --amber:#FFA500; --amberbg:#fff8e1; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:#111; background:#fff; }
+  .app { display:grid; grid-template-columns:290px 1fr; min-height:100vh; }
+  aside { background:var(--soft); border-right:1px solid var(--line); padding:16px 16px 40px; }
+  aside h2 { font-size:17px; margin:0 0 10px; color:var(--navy); }
+  aside h3 { font-size:13px; color:var(--navy); margin:16px 0 6px; padding-top:10px; border-top:1px solid var(--line); }
+  label { display:block; font-size:12px; color:#444; margin:7px 0 2px; }
+  input[type=number], select { width:100%; padding:5px 7px; border:1px solid #c9d1db; border-radius:5px; font:inherit; background:#fff; }
+  main { padding:18px 24px 40px; min-width:0; }
+  .title { font-size:22px; font-weight:700; color:var(--navy); margin:0; }
+  .subtitle { font-size:12.5px; color:#666; margin:2px 0 16px; }
+  .top { display:grid; grid-template-columns:1fr 1.2fr; gap:24px; }
+  .top h4 { margin:0 0 2px; font-size:15px; }
+  .hint { font-size:11.5px; color:#888; margin:0 0 8px; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; }
+  .kpi { background:#f9fafb; border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+  .kpi .l { font-size:10.5px; color:#666; text-transform:uppercase; letter-spacing:.04em; }
+  .kpi .v { font-size:16px; font-weight:700; color:var(--navy); }
+  .kpi .s { font-size:11.5px; color:#999; }
+  .changed { background:var(--amberbg) !important; border:2px solid var(--amber) !important; }
+  .btn { display:block; width:100%; margin-top:10px; padding:8px; border:1px solid #c9d1db; border-radius:6px; background:#fff; font:inherit; cursor:pointer; }
+  .btn:hover { border-color:var(--navy); }
+  #tank { width:100%; height:420px; }
+  details { border:1px solid var(--line); border-radius:8px; margin:10px 0; }
+  summary { padding:10px 14px; font-weight:700; cursor:pointer; }
+  .step { padding:0 14px 14px; }
+  .step p.d { font-size:12.5px; color:#555; margin:0 0 10px; }
+  .cols { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .sec { font-size:12px; font-weight:700; color:var(--navy); border-bottom:2px solid var(--navy); padding-bottom:3px; margin-bottom:8px; }
+  .ro { background:var(--soft); border:1px solid var(--line); border-radius:5px; padding:5px 9px; margin-bottom:4px; }
+  .ro .l { color:#555; font-size:11.5px; }
+  .ro .v { font-weight:600; }
+  .ro .s { color:#999; font-size:11.5px; margin-left:6px; }
+  .soon { background:#f0f0f0; border:2px dashed #bbb; border-radius:10px; padding:40px; text-align:center; color:#888; font-size:16px; }
+  footer { font-size:11.5px; color:#aaa; text-align:center; margin-top:24px; border-top:1px solid var(--line); padding-top:10px; }
+  @media (max-width:900px) { .app { grid-template-columns:1fr; } aside { border-right:0; border-bottom:1px solid var(--line); } .top, .cols { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <h2>Design Dashboard</h2>
+  <h3 style="border-top:0;margin-top:0;padding-top:0">System Configuration</h3>
+  <label>Reactor Type<select id="reactor"><option>CSTR</option><option>Other</option></select></label>
+  <label># Influents<select id="ninf"><option>1</option><option>2</option><option>3</option></select></label>
+  <label># Effluents<select id="neff"><option>1</option><option>2</option></select></label>
+  <label>State<select id="state"><option>Steady-State</option><option>Transient</option></select></label>
+  <h3>Measured Influent Values</h3>
+  <div id="influent"></div>
+  <h3>Design Choices</h3>
+  <div id="design"></div>
+  <p class="hint" style="margin-top:12px">Safety factor: excluded from active logic per design spec.</p>
+</aside>
+<main>
+  <p class="title">Complete-Mix Activated Sludge — Aeration Basin Design</p>
+  <p class="subtitle">BOD Removal Only &nbsp;|&nbsp; Steady-State CSTR &nbsp;|&nbsp; No Nitrification &nbsp;|&nbsp; UT Austin CAEE Hackathon</p>
+  <div id="unsupported" class="soon" hidden><h2 style="color:#aaa;margin-top:0">Coming Soon</h2>This configuration is not yet supported.<br>Please select: <b>CSTR</b> reactor, <b>1 Influent</b>, <b>1 Effluent</b>, <b>Steady-State</b>.</div>
+  <div id="workflow">
+    <div class="top">
+      <div>
+        <h4>Final Design Specifications</h4>
+        <p class="hint">BOD removal only — no nitrification | CSTR | Steady-State</p>
+        <div class="kpis" id="kpis"></div>
+        <button class="btn" id="xlsx">Download Excel Report</button>
+      </div>
+      <div>
+        <h4>Final Design Visualization</h4>
+        <p class="hint" id="dims"></p>
+        <div id="tank"></div>
+        <button class="btn" id="png">Download 3D Visualization (PNG)</button>
+      </div>
+    </div>
+    <div id="steps" style="margin-top:18px"></div>
+  </div>
+  <footer>UT Austin CAEE Hackathon · Complete-Mix AS Design · BOD Removal Only · Based on Metcalf &amp; Eddy (5th ed.) · Not for regulatory use<br>Static port of the original Streamlit app; the calculations match the original Python exactly.</footer>
+</main>
+</div>
+
+<script>
+"use strict";
+const G = {
+  Q:"Influent flow rate (m³/d) — volumetric flow of raw wastewater entering the system.",
+  BOD:"Biochemical Oxygen Demand (mg/L) — oxygen required to biologically oxidize organic matter over 5 days (BOD₅).",
+  COD:"Chemical Oxygen Demand (mg/L) — total oxygen equivalent of all oxidizable matter.",
+  VSS:"Volatile Suspended Solids (mg/L) — organic fraction of suspended solids in the influent.",
+  TSS:"Total Suspended Solids (mg/L) — all suspended solids (organic + inorganic) in the influent.",
+  sBOD:"Soluble BOD (mg/L) — BOD in the filtered fraction of the influent.",
+  sCOD:"Soluble COD (mg/L) — COD in the filtered fraction.",
+  T:"Wastewater temperature (°C) — adjusts kinetic rate constants and oxygen saturation.",
+  SRT:"Solids Retention Time (d) — average time biosolids remain in the reactor.",
+  MLSS:"Mixed Liquor Suspended Solids (mg/L) — total suspended solids in the aeration basin.",
+  DO:"Dissolved Oxygen (mg/L) — oxygen concentration maintained in the basin; typically 2–4 mg/L.",
+  depth:"Water depth in the aeration basin (m).",
+  P_b:"Barometric pressure at the plant site (atm); used for oxygen saturation correction.",
+};
+const f = (x, d = 2) => Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+// Same output as Python's f"{x:,.Ng}" format, used by the original app
+function pyG(x, p) {
+  if (!isFinite(x)) return String(x);
+  if (x === 0) return "0";
+  const e = Math.floor(Math.log10(Math.abs(Number(x.toPrecision(p)))));
+  if (e < -4 || e >= p) {
+    let [m, ex] = x.toExponential(p - 1).split("e");
+    if (m.includes(".")) m = m.replace(/0+$/, "").replace(/\.$/, "");
+    const n = parseInt(ex, 10);
+    return `${m}e${n < 0 ? "-" : "+"}${String(Math.abs(n)).padStart(2, "0")}`;
+  }
+  let t = x.toFixed(Math.max(0, p - 1 - e));
+  if (t.includes(".")) t = t.replace(/0+$/, "").replace(/\.$/, "");
+  const [i, d] = t.split(".");
+  return i.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (d ? "." + d : "");
+}
+const g4 = x => pyG(x, 4), g3 = x => pyG(x, 3);
+const conv = { ft3: v => v * 35.3147, ft: v => v * 3.28084, lb: v => v * 2.20462, cfm: v => v * 35.3147 };
+
+// Sidebar inputs: [key, label, default, min, step]
+const INF = [["Q","Q — Flow Rate (m³/d)",15000,1,100],["BOD","BOD₅ (mg/L)",250,1,1],["COD","COD (mg/L)",430,1,1],["VSS","VSS — Influent (mg/L)",100,0,1],["TSS","TSS — Influent (mg/L)",120,0,1],["sBOD","sBOD — Soluble BOD (mg/L)",125,0,1],["sCOD","sCOD — Soluble COD (mg/L)",165,0,1],["T","T — Temperature (°C)",20,5,0.5]];
+const DES = [["SRT","SRT — Solids Retention Time (d)",10,1,0.5],["MLSS","Target MLSS (mg/L)",3000,500,100],["DO","Basin DO (mg/L)",2,0.5,0.1],["depth","Basin Depth (m)",5,1,0.1],["P_b","P_b — Site Barometric Pressure (atm)",1,0.5,0.01]];
+function numInput(id, label, val, min, step, max, title) {
+  return `<label title="${title || ""}">${label}<input type="number" id="${id}" value="${val}" min="${min}" ${max !== undefined ? `max="${max}"` : ""} step="${step}"></label>`;
+}
+document.getElementById("influent").innerHTML = INF.map(r => numInput("in_" + r[0], r[1], r[2], r[3], r[4], undefined, G[r[0]])).join("");
+document.getElementById("design").innerHTML = DES.map(r => numInput("in_" + r[0], r[1], r[2], r[3], r[4], undefined, G[r[0]])).join("");
+
+// Step assumed parameters: [key, label, default, min, max, step]
+const A1 = [["bCOD_BOD_ratio","bCOD/BOD ratio",1.6,1,3,0.05],["VSS_COD_ratio","VSS/COD (g COD/g VSS)",1.42,0.5,2.5,0.01],["nbsCOD_fraction","nbsCOD/sCOD fraction",0.10,0,0.5,0.01],["fd_step1","Non-biodeg VSS fraction (fd₁)",0.20,0,0.5,0.01]];
+const A2 = [["mu_max_20","μmax,20 (d⁻¹)",6,0.1,20,0.1],["bH_20","bH,20 (d⁻¹)",0.12,0.01,1,0.01],["YH","YH (g VSS/g bCOD)",0.45,0.1,1,0.01],["fd","fd — Cell debris fraction",0.15,0,0.5,0.01],["Ks","Ks (mg/L bCOD)",8,0.1,100,0.5],["theta_mu","θ for μmax",1.07,1,1.2,0.005],["theta_b","θ for bH",1.04,1,1.2,0.005]];
+const A3 = [["VSS_TSS_ratio","VSS/TSS ratio in sludge",0.80,0.3,1,0.01]];
+const A5 = [["alpha","α — Alpha factor",0.65,0.1,1,0.01],["beta","β — Beta factor",0.97,0.5,1,0.01],["F","F — Fouling factor",0.90,0.3,1,0.01],["E","E — Transfer efficiency",0.30,0.05,0.6,0.01],["Df","Df — Diffuser depth (m)",4.5,0.5,15,0.1],["de","de — Effective sat. depth (m)",2.0,0.1,10,0.1],["LW","L:W ratio",2,1,6,0.5]];
+const STEPS = [
+  { n:1, t:"Wastewater Characteristics", d:"Define wastewater characteristics and derive biodegradable/non-biodegradable fractions used in downstream design.", a:A1 },
+  { n:2, t:"Biomass Production", d:"Use kinetic assumptions to compute effluent substrate and biological biomass production. Kinetic parameters from M&E Table 8-14; temperature correction per Arrhenius.", a:A2 },
+  { n:3, t:"Determine Mass of Sludge", d:"Convert biomass production and solids assumptions into MLVSS and MLSS mass in the aeration basin.", a:A3 },
+  { n:4, t:"Volume and Key Design Parameters", d:"Use MLSS sludge mass and basin assumptions to compute reactor volume, HRT, and major performance metrics.", a:[] },
+  { n:5, t:"Diffuser / Aeration Sizing", d:"Compute oxygen demand and aeration/diffuser requirements; map onto tank geometry.", a:A5 },
+];
+document.getElementById("steps").innerHTML = STEPS.map(s => `
+  <details><summary>Step ${s.n} — ${s.t}</summary><div class="step"><p class="d">${s.d}</p>
+  <div class="cols"><div><div class="sec">Assumed Parameters</div>${s.a.map(r => numInput("a_" + r[0], r[1], r[2], r[3], r[5], r[4])).join("")}<div id="fixed${s.n}"></div></div>
+  <div><div class="sec">Process Parameters</div><div id="proc${s.n}"></div></div>
+  <div><div class="sec">Output Parameters</div><div id="out${s.n}"></div></div></div></div></details>`).join("");
+
+const val = id => parseFloat(document.getElementById(id).value);
+const pick = (rows, pre) => Object.fromEntries(rows.map(r => [r[0], val(pre + r[0])]));
+let prev = null, lastRes = null;
+
+function ro(label, v, unit, key, changed, sec) {
+  return `<div class="ro ${changed.has(key) ? "changed" : ""}"><span class="l">${label}</span><br><span class="v">${typeof v === "number" ? g4(v) : v} ${unit}</span>${sec ? `<span class="s">${g4(sec[0])} ${sec[1]}</span>` : ""}</div>`;
+}
+function kpi(label, v, unit, key, changed, sec) {
+  return `<div class="kpi ${key && changed.has(key) ? "changed" : ""}"><div class="l">${label}</div><div class="v">${v} ${unit}</div>${sec ? `<div class="s">${g3(sec[0])} ${sec[1]}</div>` : ""}</div>`;
+}
+
+function tank(L, W, H) {
+  const mx = L * 0.1, my = W * 0.1;
+  // seeded bubbles so the picture is stable between redraws
+  let seed = 42; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const bx = [], by = [], bz = [], bs = [];
+  for (let i = 0; i < 40; i++) { bx.push(mx + rnd() * (L - 2 * mx)); by.push(my + rnd() * (W - 2 * my)); bz.push(0.05 + rnd() * (H * 0.92 - 0.05)); bs.push(3 + rnd() * 4); }
+  const edges = [[[0,L],[0,0],[0,0]],[[L,L],[0,W],[0,0]],[[L,0],[W,W],[0,0]],[[0,0],[W,0],[0,0]],[[0,L],[0,0],[H,H]],[[L,L],[0,W],[H,H]],[[L,0],[W,W],[H,H]],[[0,0],[W,0],[H,H]],[[0,0],[0,0],[0,H]],[[L,L],[0,0],[0,H]],[[L,L],[W,W],[0,H]],[[0,0],[W,W],[0,H]]];
+  const traces = [
+    { type:"mesh3d", x:[0,L,L,0,0,L,L,0], y:[0,0,W,W,0,0,W,W], z:[0,0,0,0,H,H,H,H], i:[0,0,4,4,1,5,2,6,3,7,0,4], j:[1,3,5,7,2,6,3,7,0,4,4,0], k:[2,2,6,6,5,5,6,6,7,7,1,5], color:"rgba(30,144,255,0.13)", opacity:0.18, name:"Water Volume", hoverinfo:"skip", flatshading:true, showlegend:true },
+    { type:"mesh3d", x:[0,L,L,0], y:[0,0,W,W], z:[0,0,0,0], i:[0,0], j:[1,2], k:[2,3], color:"rgb(80,100,120)", opacity:0.5, name:"Tank Floor", hoverinfo:"skip", showlegend:true },
+    ...edges.map(e => ({ type:"scatter3d", mode:"lines", x:e[0], y:e[1], z:e[2], line:{ color:"rgba(60,90,120,0.7)", width:2 }, showlegend:false, hoverinfo:"skip" })),
+    { type:"mesh3d", x:[mx,L-mx,L-mx,mx], y:[my,my,W-my,W-my], z:[0.02,0.02,0.02,0.02], i:[0,0], j:[1,2], k:[2,3], color:"rgb(255,200,50)", opacity:0.55, name:"Diffuser Zone", hoverinfo:"name", showlegend:true },
+    { type:"scatter3d", mode:"markers", x:bx, y:by, z:bz, marker:{ size:bs, color:"rgba(180,220,255,0.85)", line:{ color:"rgba(100,180,255,0.5)", width:0.5 } }, name:"Air Bubbles", hoverinfo:"skip" },
+    { type:"scatter3d", mode:"text", x:[L/2], y:[-W*0.18], z:[0], text:[`L = ${L.toFixed(1)} m`], textfont:{ size:11, color:"#333" }, showlegend:false, hoverinfo:"skip" },
+    { type:"scatter3d", mode:"text", x:[-L*0.18], y:[W/2], z:[0], text:[`W = ${W.toFixed(1)} m`], textfont:{ size:11, color:"#333" }, showlegend:false, hoverinfo:"skip" },
+    { type:"scatter3d", mode:"text", x:[-L*0.18], y:[-W*0.18], z:[H/2], text:[`H = ${H.toFixed(1)} m`], textfont:{ size:11, color:"#333" }, showlegend:false, hoverinfo:"skip" },
+  ];
+  const ax = t => ({ title:t, showgrid:true, gridcolor:"rgba(200,200,200,0.4)" });
+  const layout = { scene:{ xaxis:ax("Length (m)"), yaxis:ax("Width (m)"), zaxis:ax("Depth (m)"), aspectmode:"data", camera:{ eye:{ x:1.6, y:-1.6, z:1.0 } } },
+    margin:{ l:0, r:0, t:30, b:0 }, paper_bgcolor:"rgba(0,0,0,0)", legend:{ x:0.01, y:0.99, bgcolor:"rgba(255,255,255,0.7)", bordercolor:"rgba(180,180,180,0.5)", borderwidth:1, font:{ size:10 } },
+    title:{ text:"Aeration Basin — 3D View", font:{ size:13, color:"#333" }, x:0.5 } };
+  if (window.Plotly) Plotly.react("tank", traces, layout, { responsive:true, displaylogo:false });
+}
+
+function update() {
+  const ok = document.getElementById("reactor").value === "CSTR" && document.getElementById("ninf").value === "1" && document.getElementById("neff").value === "1" && document.getElementById("state").value === "Steady-State";
+  document.getElementById("unsupported").hidden = ok;
+  document.getElementById("workflow").hidden = !ok;
+  if (!ok) return;
+  const inp = Object.fromEntries([...INF, ...DES].map(r => [r[0], val("in_" + r[0])]));
+  const a1 = pick(A1, "a_"), a2 = pick(A2, "a_"), a3 = pick(A3, "a_"), a5 = pick(A5, "a_");
+  if ([...Object.values(inp), ...Object.values(a1), ...Object.values(a2), ...Object.values(a3), ...Object.values(a5)].some(v => !isFinite(v))) return;
+  const r = ASCalc.run(inp, a1, a2, a3, a5);
+  const flat = {}; for (const s in r) for (const k in r[s]) flat[k] = r[s][k];
+  const changed = new Set(prev ? Object.keys(flat).filter(k => Math.abs(flat[k] - prev[k]) > 1e-9) : []);
+  prev = flat; lastRes = { inp, a1, a2, a3, a5, r };
+  const { s1, s2, s3, s4, s5 } = r;
+
+  document.getElementById("kpis").innerHTML = [
+    kpi("Reactor Type","CSTR","",null,changed),
+    kpi("BOD Loading",s4.BOD_load.toFixed(4),"kg BOD/m³·d","BOD_load",changed),
+    kpi("Volume V",f(s4.V,1),"m³","V",changed,[conv.ft3(s4.V),"ft³"]),
+    kpi("O₂ Demand Rₒ",f(s5.Ro,1),"kg O₂/d","Ro",changed,[conv.lb(s5.Ro),"lb/d"]),
+    kpi("HRT t",s4.t_h.toFixed(2),"h","t_h",changed),
+    kpi("SOTR",f(s5.SOTR,1),"kg O₂/d","SOTR",changed,[conv.lb(s5.SOTR),"lb/d"]),
+    kpi("MLSS",f(inp.MLSS,0),"mg/L","MLSS",changed),
+    kpi("Air Flowrate",s5.Q_air_min.toFixed(2),"m³/min","Q_air_min",changed,[conv.cfm(s5.Q_air_min),"cfm"]),
+    kpi("MLVSS",f(s4.MLVSS_conc,0),"mg/L","MLVSS_conc",changed),
+    kpi("Basin Depth",inp.depth.toFixed(1),"m",null,changed,[conv.ft(inp.depth),"ft"]),
+    kpi("F/M",s4.FM.toFixed(3),"g bCOD/g MLVSS·d","FM",changed),
+    kpi("L × W",`${s5.L.toFixed(1)} × ${s5.W.toFixed(1)}`,"m","L",changed),
+  ].join("");
+  document.getElementById("dims").innerHTML = `L = ${s5.L.toFixed(1)} m &nbsp;|&nbsp; W = ${s5.W.toFixed(1)} m &nbsp;|&nbsp; H = ${inp.depth.toFixed(1)} m &nbsp;|&nbsp; L:W = ${s5.LW.toFixed(1)}:1`;
+
+  const c = changed;
+  document.getElementById("proc1").innerHTML = ro("bCOD",s1.bCOD,"mg/L","bCOD",c)+ro("nbCOD",s1.nbCOD,"mg/L","nbCOD",c)+ro("nbsCOD",s1.nbsCOD,"mg/L","nbsCOD",c)+ro("nbsCOD_e",s1.nbsCOD_e,"mg/L","nbsCOD_e",c)+ro("nbpCOD",s1.nbpCOD,"mg/L","nbpCOD",c)+ro("VSS–COD eq",s1.VSS_COD_eq,"mg/L as COD","VSS_COD_eq",c);
+  document.getElementById("out1").innerHTML = ro("bCOD",s1.bCOD_out,"mg/L","bCOD_out",c)+ro("nbVSS",s1.nbVSS,"mg/L","nbVSS",c)+ro("iTSS",s1.iTSS,"mg/L","iTSS",c);
+  document.getElementById("proc2").innerHTML = ro("μmax,T",s2.mu_max_T,"d⁻¹","mu_max_T",c)+ro("bH,T",s2.bH_T,"d⁻¹","bH_T",c)+ro("bCOD removed",s2.bCOD_removed,"mg/L","bCOD_removed",c)+ro("Active biomass prod (term1)",s2.term1,"kg VSS/d","term1",c)+ro("Debris biomass prod (term2)",s2.term2,"kg VSS/d","term2",c);
+  document.getElementById("out2").innerHTML = ro("S — Effluent substrate",s2.S_out,"mg/L bCOD","S_out",c)+ro("P_x,Bio",s2.P_x_Bio,"kg VSS/d","P_x_Bio",c,[conv.lb(s2.P_x_Bio),"lb/d"]);
+  document.getElementById("proc3").innerHTML = ro("P_x,nbVSS",s3.P_x_nbVSS,"kg/d","P_x_nbVSS",c)+ro("P_x,iTSS",s3.P_x_iTSS,"kg/d","P_x_iTSS",c)+ro("P_x,VSS",s3.P_x_VSS,"kg VSS/d","P_x_VSS",c,[conv.lb(s3.P_x_VSS),"lb/d"]);
+  document.getElementById("out3").innerHTML = ro("P_x,TSS",s3.P_x_TSS,"kg TSS/d","P_x_TSS",c,[conv.lb(s3.P_x_TSS),"lb/d"])+ro("MLVSS mass",s3.mass_MLVSS,"kg","mass_MLVSS",c,[conv.lb(s3.mass_MLVSS),"lb"])+ro("MLSS mass",s3.mass_MLSS,"kg","mass_MLSS",c,[conv.lb(s3.mass_MLSS),"lb"]);
+  document.getElementById("fixed4").innerHTML = ro("Target MLSS (from sidebar)",f(inp.MLSS,0),"mg/L","",c)+ro("SRT (from sidebar)",inp.SRT.toFixed(1),"d","",c)+ro("Basin Depth (from sidebar)",inp.depth.toFixed(1),"m","",c,[conv.ft(inp.depth),"ft"]);
+  document.getElementById("proc4").innerHTML = ro("MLVSS conc.",s4.MLVSS_conc,"mg/L","MLVSS_conc",c)+ro("HRT t",s4.t_d,"d","t_d",c);
+  document.getElementById("out4").innerHTML = ro("V — Basin Volume",s4.V,"m³","V",c,[conv.ft3(s4.V),"ft³"])+ro("HRT t",s4.t_h,"h","t_h",c)+ro("VSS/TSS fraction",s4.fVSS,"","fVSS",c)+ro("F/M",s4.FM,"g bCOD/g MLVSS·d","FM",c)+ro("BOD Loading",s4.BOD_load,"kg BOD/m³·d","BOD_load",c);
+  document.getElementById("fixed5").innerHTML = ro("P_b — Barometric pressure (from sidebar)",inp.P_b.toFixed(3),"atm","",c);
+  document.getElementById("proc5").innerHTML = ro("C*_s,20 (standard)",s5.C_s20,"mg/L","C_s20",c)+ro("C*_s,T (at T°C, 1 atm)",s5.C_sT,"mg/L","C_sT",c)+ro("C_inf (field saturation)",s5.C_inf,"mg/L","C_inf",c)+ro("Temp. correction (1.024^(T-20))",s5.temp_corr,"","temp_corr",c)+ro("DO deficit (C_inf − DO)",s5.DO_deficit,"mg/L","DO_deficit",c)+ro("Rₒ — O₂ Demand",s5.Ro,"kg O₂/d","Ro",c);
+  document.getElementById("out5").innerHTML = ro("Rₒ — Actual O₂ demand",s5.Ro,"kg O₂/d","Ro",c,[conv.lb(s5.Ro),"lb/d"])+ro("SOTR",s5.SOTR,"kg O₂/d","SOTR",c,[conv.lb(s5.SOTR),"lb/d"])+ro("SOTR rate",s5.SOTR/24,"kg O₂/h","SOTR",c)+ro("Air flowrate",s5.Q_air_min,"m³/min","Q_air_min",c,[conv.cfm(s5.Q_air_min),"cfm"])+ro("Tank Length L",s5.L,"m","L",c,[conv.ft(s5.L),"ft"])+ro("Tank Width W",s5.W,"m","W",c,[conv.ft(s5.W),"ft"])+ro("Tank Depth H",inp.depth,"m","",c,[conv.ft(inp.depth),"ft"]);
+  tank(s5.L, s5.W, inp.depth);
+}
+
+// Basin depth sets the default diffuser depths until the user edits them, as in the original
+let diffEdited = false;
+["a_Df","a_de"].forEach(id => document.getElementById(id).addEventListener("input", () => { diffEdited = true; }));
+document.getElementById("in_depth").addEventListener("input", () => {
+  if (!diffEdited) { const d = val("in_depth"); document.getElementById("a_Df").value = +(d * 0.9).toFixed(2); document.getElementById("a_de").value = +(d * 0.4).toFixed(2); }
+});
+document.querySelectorAll("input,select").forEach(el => el.addEventListener("input", update));
+
+document.getElementById("xlsx").addEventListener("click", () => {
+  const { inp, a1, a2, a3, a5, r } = lastRes; const { s1, s2, s3, s4, s5 } = r;
+  const fx = (x, d) => x.toFixed(d);
+  const summary = [["Parameter","Value"],["Reactor Type","CSTR"],["Volume V (m³)",fx(s4.V,2)],["Volume V (ft³)",fx(conv.ft3(s4.V),1)],["HRT t (h)",fx(s4.t_h,2)],["MLSS (mg/L)",fx(inp.MLSS,0)],["MLVSS (mg/L)",fx(s4.MLVSS_conc,0)],["F/M (g bCOD/g MLVSS·d)",fx(s4.FM,3)],["BOD Loading (kg/m³·d)",fx(s4.BOD_load,4)],["O₂ Demand Ro (kg/d)",fx(s5.Ro,1)],["SOTR (kg O₂/d)",fx(s5.SOTR,1)],["Air Flowrate (m³/min)",fx(s5.Q_air_min,2)],["Air Flowrate (cfm)",fx(conv.cfm(s5.Q_air_min),1)],["Tank L (m)",fx(s5.L,2)],["Tank W (m)",fx(s5.W,2)],["Tank Depth (m)",fx(inp.depth,1)],["L:W Ratio",fx(s5.LW,1)],["Basin DO (mg/L)",fx(inp.DO,1)],["Note","BOD removal only — no nitrification"]];
+  const inf = [["Parameter","Value"],["Q (m³/d)",inp.Q],["BOD (mg/L)",inp.BOD],["COD (mg/L)",inp.COD],["VSS (mg/L)",inp.VSS],["TSS (mg/L)",inp.TSS],["sBOD (mg/L)",inp.sBOD],["sCOD (mg/L)",inp.sCOD],["T (°C)",inp.T],["SRT (d)",inp.SRT],["MLSS (mg/L)",inp.MLSS],["Basin DO (mg/L)",inp.DO],["Depth (m)",inp.depth],["P_b (atm)",inp.P_b]];
+  const stepSheet = (assumed, out) => [["Section","Parameter","Value"],["Assumed Parameters","",""],...Object.entries(assumed).map(([k,v]) => ["",k,Number(v.toPrecision(4))]),["Outputs","",""],...Object.entries(out).map(([k,v]) => ["",k,Number(v.toPrecision(4))])];
+  XlsxLite.download("activated_sludge_design.xlsx", [
+    { name:"Summary", rows:summary }, { name:"Influent & Design Inputs", rows:inf },
+    { name:"Step 1 - WW Characteristics", rows:stepSheet(a1,s1) }, { name:"Step 2 - Biomass Production", rows:stepSheet(a2,s2) },
+    { name:"Step 3 - Mass of Sludge", rows:stepSheet(a3,s3) }, { name:"Step 4 - Volume & Design", rows:stepSheet({},s4) }, { name:"Step 5 - Diffuser", rows:stepSheet(a5,s5) },
+  ]);
+});
+document.getElementById("png").addEventListener("click", () => {
+  if (window.Plotly) Plotly.downloadImage("tank", { format:"png", width:900, height:550, scale:2, filename:"aeration_tank_3d" });
+});
+update();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERCOT Large Electronic Load Dashboard · Rafael Inácio Thomé</title><link rel="stylesheet" href="../../assets/style.css"></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../../">Rafael Inácio Thomé</a><nav><a href="../../#projects">Projects</a><a href="../../cv/">CV</a><a href="https://www.linkedin.com/in/rafael-inacio-thome-915b73217">LinkedIn</a></nav></div></header>
+<main class="wrap project">
+<h1>ERCOT Large Electronic Load Dashboard</h1>
+<p class="lede">A decision-support prototype that tracks data centers, AI computing and crypto mining in ERCOT's large-load interconnection process, from early requests to energized sites, alongside ERCOT's own queue totals.</p>
+<div class="facts"><div><b>Course</b>CE-377K Intro to Energy Systems, UT Austin, Spring 2026</div><div><b>Team</b>Five: me, Natalie S., Natalie R., Abigail O. and Junco A. My dashboard was part of the team's ERCOT hub.</div><div><b>My role</b>Designed and built this dashboard: data, status rules and every chart</div><div><b>Stack</b>Originally Python and Streamlit; shown here as a static port (JavaScript, Plotly.js)</div></div><div class="frame"><div class="bar"><span>Live dashboard</span><a href="demo.html" target="_blank" rel="noopener">Open full screen ↗</a></div><iframe class="tall" src="demo.html" title="Live dashboard" loading="lazy"></iframe></div>
+<h2>Design rules</h2>
+<ul>
+<li><b>Evidence before status.</b> A project's status is assigned only from explicit public evidence (ERCOT reports, PUCT and TDLR filings, developer announcements), mapped to ERCOT's own categories.</li>
+<li><b>Smaller and cleaner over bigger and messier.</b> When in doubt, a project is left out or its field is marked unknown.</li>
+<li><b>Uncertainty stays visible.</b> Projects with no announced in-service date default to 2030, so they appear only at the slider's end; inferred owners carry an asterisk.</li>
+</ul>
+<h2>What you can explore</h2>
+<ul>
+<li>A map of 30 projects sized by requested MW, with the 345-kV backbone, a conceptual 765-kV layer and key substations.</li>
+<li>Filters by year, status, sector, owner and size, with totals, top owners and a sector split that update together.</li>
+<li>ERCOT's large-load queue by year and status, and three deep dives from ERCOT's April 2026 hearing materials.</li>
+</ul>
+<h2>Code</h2>
+<p class="linklist"><a href="https://github.com/rafaa-t/temp_team_texas/tree/main/rafael_dashboard_v2">Original Streamlit app</a><a href="https://github.com/rafaa-t/rafaa-t.github.io/tree/main/projects/ercot-large-loads">This static port</a></p>
+<p class="note">Static port of the original Streamlit app.</p>
+</main><footer><div class="wrap">© 2026 Rafael Inácio Thomé</div></footer></body></html>

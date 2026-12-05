@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activated Sludge Aeration Basin Designer · Rafael Inácio Thomé</title><link rel="stylesheet" href="../../assets/style.css"></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../../">Rafael Inácio Thomé</a><nav><a href="../../#projects">Projects</a><a href="../../cv/">CV</a><a href="https://www.linkedin.com/in/rafael-inacio-thome-915b73217">LinkedIn</a></nav></div></header>
+<main class="wrap project">
+<h1>Activated Sludge Aeration Basin Designer</h1>
+<p class="lede">A design tool for a complete-mix activated sludge (CSTR) aeration tank for BOD removal. Enter influent data and design choices; it sizes the basin and the aeration system in five steps and exports the full design to Excel.</p>
+<div class="facts"><div><b>Result</b>2nd place, UT Austin CAEE Hackathon, Spring 2026</div><div><b>Team</b>Two: Jiayi Y. was the subject-matter expert; I turned the design method into the app and its presentation</div><div><b>Method</b>Metcalf &amp; Eddy, Wastewater Engineering, 5th ed.</div><div><b>Stack</b>Originally Python and Streamlit, built with Perplexity AI; shown here as a static port</div></div><div class="frame"><div class="bar"><span>Live design tool</span><a href="demo.html" target="_blank" rel="noopener">Open full screen ↗</a></div><iframe class="tall" src="demo.html" title="Live design tool" loading="lazy"></iframe></div>
+<h2>What it calculates</h2>
+<ol>
+<li><b>Wastewater characteristics:</b> biodegradable and inert COD and solids fractions.</li>
+<li><b>Biomass production:</b> effluent substrate from Monod kinetics with temperature correction, and net sludge production.</li>
+<li><b>Sludge mass:</b> the solids inventory held in the basin at the chosen solids retention time.</li>
+<li><b>Volume and loading:</b> basin volume, detention time, F/M ratio and BOD loading.</li>
+<li><b>Aeration:</b> oxygen demand, standard oxygen transfer rate, air flowrate and tank dimensions.</li>
+</ol>
+<p>Every assumed parameter is editable and changed results are highlighted. Steady-state, single reactor, no nitrification; not for regulatory use.</p>
+<h2>Code</h2>
+<p class="linklist"><a href="https://github.com/rafaa-t/CAEE-Hackathon-Spring-2026">Original Streamlit app</a><a href="https://github.com/rafaa-t/rafaa-t.github.io/tree/main/projects/activated-sludge">This static port</a></p>
+<p class="note">Static port of the original Streamlit app. The calculations were checked against the original Python on 300 random designs: all 13,200 outputs match.</p>
+</main><footer><div class="wrap">© 2026 Rafael Inácio Thomé</div></footer></body></html>
