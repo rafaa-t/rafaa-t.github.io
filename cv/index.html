@@ -31,12 +31,16 @@
     <div class="hd"><b>Commercial Analyst Intern</b><span class="when">Jun – Dec 2026</span></div>
     <div class="org">Sabanci Renewables Inc. · Austin, TX</div>
     <ul>
-      <li>Redesigned commercial analysis workflow from static PDF reports emailed daily to an interactive dashboard.</li>
-      <li>Led requirements and data architecture to include plants’ operational metrics in the interactive dashboard.</li>
+      <li>Built and launched a self-refreshing commercial dashboard for two ERCOT solar plants (Python, Postgres, FastAPI, offline HTML), replacing a day-old emailed report.</li>
+      <li>Led and coordinated the dashboard’s rework into a Portfolio Dashboard between finance, operations and the lead developer, owning the SCADA data investigation, KPI definitions and display design.</li>
       <li>Designed pipeline that attributes basis losses to individual transmission constraints using shadow prices and shift factors.</li>
-      <li>Developed a least-squares change-point method that recovers ERCOT shift factors from public prices.</li>
+      <li>Developed a least-squares change-point method that recovers ERCOT shift factors from public prices, validated against 43 days of ERCOT’s restricted data.</li>
+      <li>Built a DC power-flow model on ERCOT’s network model, validated run by run against ERCOT’s published shift factors.</li>
+      <li>Built resilient connectors to the ERCOT Public API (OAuth), ERCOT MIS (mutual TLS) and Tenaska PowerTools.</li>
       <li>Presented a hedging roadmap (CRR and point-to-point products) to the commercial and strategy leads.</li>
-      <li>Performed and presented feasibility study on in-housing Qualified Scheduling Entity (QSE) services.</li>
+      <li>Led a feasibility study on in-housing the ERCOT QSE role (regulation, contracts, financing, a 48-scenario cost model); the findings led leadership to pause the initiative.</li>
+      <li>Built an automated cash-flow pipeline and offline dashboard for the Finance team, ingesting bank, procurement and income documents with exact entity resolution and independent reconciliation.</li>
+      <li>Explained technical work to non-specialists through a 34-slide interactive teaching deck, a user manual and an access guide.</li>
       <li>Ran AI coding agents (Claude Code) under test-gated review; validated agent-built methods against independent data.</li>
     </ul>
   </div>
