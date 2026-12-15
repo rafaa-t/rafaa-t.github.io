@@ -10,7 +10,7 @@ Personal portfolio of Rafael Inácio Thomé. Plain HTML, CSS and JavaScript: no 
 | `assets/` | Stylesheet, thumbnails, `xlsx-lite.js` (in-browser Excel export) |
 | `projects/texas-grid-market/` | CE-397 page; `demo.html` is a frozen copy of the team's built map (bigenvironmentguy/CE-397_Course_Project, `output/grid_map.html`, Dec 4 2026) |
 | `projects/ercot-large-loads/` | CE-377K page; `demo.html` is a static port of `app_v2.py` (`logic.js` = filtering, `data.js` = bundled data) |
-| `projects/test-bank/` | Test bank page (described, not live: runs in the chapter's private Google account) |
+| `projects/test-bank/` | Course Materials Library page (described, not live: runs in the chapter's private Google account) |
 | `projects/activated-sludge/` | Hackathon page; `demo.html` is a static port of `app.py` (`calc.js` = the five calculation steps) |
 
 Outside dependencies: Plotly.js from cdn.plot.ly (charts) and map tiles (CE-397 map).

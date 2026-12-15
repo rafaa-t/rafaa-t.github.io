@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anonymous Test Bank · Rafael Inácio Thomé</title><link rel="stylesheet" href="../../assets/style.css"></head><body>
+<title>Course Materials Library · Rafael Inácio Thomé</title><link rel="stylesheet" href="../../assets/style.css"></head><body>
 <header class="top"><div class="wrap"><a class="brand" href="../../">Rafael Inácio Thomé</a><nav><a href="../../#projects">Projects</a><a href="../../cv/">CV</a><a href="https://www.linkedin.com/in/rafael-inacio-thome-915b73217">LinkedIn</a></nav></div></header>
 <main class="wrap project">
-<h1>Anonymous Test Bank</h1>
-<p class="lede">The chapter's library of past exams, homework and notes had grown for five years in one shared folder, with no structure, no review and no protection for the people who contributed files. I rebuilt it as an anonymous, reviewed, self-organizing system that non-technical successors can run.</p>
+<h1>Course Materials Library</h1>
+<p class="lede">Theta Tau's library of past exams, homework and notes had grown for five years in one shared folder, with inconsistent naming, no review step and personal information left in files. I rebuilt it as an organized, reviewed study library that non-technical successors can run.</p>
 <div class="facts">
 <div><b>Context</b>Academic Chair, Theta Tau (Psi Beta chapter), UT Austin, Fall 2026</div>
 <div><b>Scale</b>1,500+ legacy files across a dozen department folders</div>
@@ -17,35 +17,35 @@
 <table class="plain">
 <tr><th>Problem</th><th>What it looked like</th><th>Why it mattered</th></tr>
 <tr><td>No structure or naming</td><td>Each department organized files differently; the same course held "Exam 1.pdf", "Exam1.pdf", "Final08.pdf" and "EM 311 - 54.pdf"</td><td>Members couldn't reliably find or date material</td></tr>
-<tr><td>No review step</td><td>An open upload folder; publishing depended on an officer remembering to check it</td><td>Unvetted files reached the bank</td></tr>
-<tr><td>No anonymity</td><td>Every file kept its original owner, and Drive shows that name to anyone who opens it</td><td>Contributors were identifiable, including by anyone outside the chapter if a link leaked</td></tr>
-<tr><td>Personal info in files</td><td>Old exams could carry names, student IDs, grades and hidden PDF author fields</td><td>Exposure risk for members</td></tr>
+<tr><td>No review step</td><td>An open upload folder; publishing depended on an officer remembering to check it</td><td>Unvetted files reached the library</td></tr>
+<tr><td>Contributor names visible</td><td>Drive showed each file's original owner to anyone who opened it</td><td>Personal details were shared without a need</td></tr>
+<tr><td>Personal info in files</td><td>Old exams could carry names, student IDs, grades and hidden PDF author fields</td><td>Student information should not be stored or shared</td></tr>
 <tr><td>Single-person dependency</td><td>Owned by one officer's account, with no documentation</td><td>Access and know-how lost at every officer change</td></tr>
 </table>
 
 <h2>After: a five-stage pipeline</h2>
 <div class="flow">
-<div class="st"><span>1 · Member</span><b>Upload</b>No-login page; mandatory black-out of personal info</div><div class="ar">→</div>
+<div class="st"><span>1 · Member</span><b>Upload</b>No-login page; personal information removed before submission</div><div class="ar">→</div>
 <div class="st"><span>2 · Script</span><b>Store</b>Renamed from the form, duplicates caught, receipt code issued</div><div class="ar">→</div>
 <div class="st"><span>3 · Chair</span><b>Review</b>Every file checked before anyone sees it</div><div class="ar">→</div>
 <div class="st"><span>4 · Script</span><b>Publish</b>Filed by course, professor, semester and type; view-only</div><div class="ar">→</div>
-<div class="st"><span>5 · Members</span><b>View</b>Browse the organized bank</div>
+<div class="st"><span>5 · Members</span><b>View</b>Browse the organized library</div>
 </div>
 
 <h2>Key decisions</h2>
 <ul>
-<li><b>Anonymity by architecture, not policy.</b> A web page that runs as the chapter account never learns who the visitor is. Email records the sender on arrival, and Google Forms require sign-in for file uploads, so both were ruled out.</li>
-<li><b>Real redaction.</b> Marked pages are flattened into images so nothing survives under the black boxes, and hidden PDF details are stripped from every file. The original file name is never sent.</li>
+<li><b>Privacy by design.</b> The system collects only what it needs to file a document. Uploads need no login, and contributor names are not recorded.</li>
+<li><b>Permanent redaction.</b> Marked pages are flattened into images, and hidden PDF details are stripped from every file.</li>
 <li><b>Rules, not AI, for filing.</b> Once the course, professor, semester and type are structured, the folder path is fixed, so no model is needed.</li>
-<li><b>A spreadsheet as the database.</b> It is free, native to Apps Script and readable by non-coders; the registry stores dates only, never times, and has no uploader field at all.</li>
-<li><b>Security matched to the threat.</b> Spam can only reach the review queue, never the published bank, so passcodes and upload caps were cut; a documented five-minute link rotation covers leaks.</li>
+<li><b>A spreadsheet as the database.</b> It is free, native to Apps Script and readable by non-coders.</li>
+<li><b>Review before publishing.</b> Every upload waits in a queue until the chair checks it, so nothing reaches the library automatically.</li>
 </ul>
 
-<h2>Migrating the old bank</h2>
+<h2>Migrating the old library</h2>
 <p>A separate, strictly read-only tool scanned the entire legacy folder and guessed each file's course, professor, semester and type from messy names (for example, "Spring 2009 Test 1" became 2009SP, Exam 1), with a confidence rating and notes on weak guesses. Corrections made once applied to every matching file, and each imported file is copied under the chapter account and goes through the normal review queue.</p>
 
 <h2>Handover</h2>
-<p>I wrote a 27-page operations manual for future chairs (step-by-step tasks, troubleshooting, anonymity rules, a handover checklist and a rebuild-from-scratch appendix), plus a member guide and the launch announcement.</p>
-<p class="note">Built with AI-assisted development. I set the requirements and threat model, made the design decisions above, and deployed, tested and documented the system.</p>
+<p>I wrote a 27-page operations manual for future chairs (step-by-step tasks, troubleshooting, privacy rules, a handover checklist and a rebuild-from-scratch appendix), plus a member guide and the launch announcement.</p>
+<p class="note">Built with AI-assisted development. I set the requirements and privacy rules, made the design decisions above, and deployed, tested and documented the system.</p>
 </main>
 <footer><div class="wrap">© 2026 Rafael Inácio Thomé</div></footer></body></html>
